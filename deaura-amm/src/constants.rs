@@ -1,4 +1,4 @@
-use solana_sdk::{pubkey, pubkey::{Pubkey}};
+use solana_pubkey::{pubkey, Pubkey};
 
 /// Deaura Program ID
 pub const DEAURA_PROGRAM_ID: Pubkey = pubkey!("5ZcDxdRBiRe73S68BCHE7NwPt82evS5FyPPU9rfXwYBj");

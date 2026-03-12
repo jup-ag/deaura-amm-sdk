@@ -1,7 +1,5 @@
 [workspace]
-members = [
-    "deaura-amm",
-]
+members = ["deaura-amm"]
 resolver = "2"
 
 [workspace.package]
@@ -9,24 +7,30 @@ version = "0.1.0"
 edition = "2021"
 authors = ["Deaura Team"]
 license = "NA"
-https://github.com/deauraofficial/jup-metis-integration
 
 [workspace.dependencies]
 # Solana dependencies
 # jupiter-amm-interface 0.6.0 requires solana-sdk ^2.3.1
-solana-sdk = ">=2.3.1, <3.0"
 
 # Jupiter dependencies
 # Pin to exactly 0.6.0 to avoid pulling in Solana SDK 3.x from 0.6.1+
-jupiter-amm-interface = "=0.6.0"
+jupiter-amm-interface = "0.6.1"
 
 # SPL dependencies
-spl-token = { version = "8.0.0", features = ["no-entrypoint"] }
-spl-associated-token-account = { version = "7.0.0", features = ["no-entrypoint"] }
+spl-token-interface = "1.0.0"
+spl-associated-token-account-interface = "1.0.0"
+solana-program-pack = "~2.2.1"
+solana-system-interface = "1.0.0"
+solana-pubkey = "~2.4.0"
+solana-instruction = "~2.3.3"
+solana-account-decoder = "~2.3.9"
+solana-sdk-ids = "2.2.1"
+
 
 # Utilities
 anyhow = "1.0"
-rust_decimal = "1.33"
+rust_decimal = "1.36"
+
 
 # Testing
 tokio = { version = "1", features = ["full"] }

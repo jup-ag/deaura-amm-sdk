@@ -1,20 +1,18 @@
 use anyhow::{anyhow, ensure, Result};
 use rust_decimal::Decimal;
-use spl_token::state::Account as TokenAccount;
+use spl_token_interface::state::Account as TokenAccount;
 
 use crate::constants::{
-    DEAURA_PROGRAM_ID, DEPOSIT_IX_DISC, GOLDC_MINT, REDEEM_IX_DISC, VNX_DEPOSIT_VAULT,
-    VNX_MINT, VNX_REDEEM_VAULT,
+    DEAURA_PROGRAM_ID, DEPOSIT_IX_DISC, GOLDC_MINT, REDEEM_IX_DISC, VNX_DEPOSIT_VAULT, VNX_MINT,
+    VNX_REDEEM_VAULT,
 };
 use jupiter_amm_interface::{
-    try_get_account_data, AccountMap, Amm, AmmContext, KeyedAccount, Quote, QuoteParams,
-    Swap, SwapAndAccountMetas, SwapParams,
+    try_get_account_data, AccountMap, Amm, AmmContext, KeyedAccount, Quote, QuoteParams, Swap,
+    SwapAndAccountMetas, SwapParams,
 };
-use solana_sdk::{
-    instruction::{AccountMeta},
-    program_pack::Pack,
-    pubkey::Pubkey,
-};
+use solana_instruction::AccountMeta;
+use solana_program_pack::Pack;
+use solana_pubkey::Pubkey;
 
 #[derive(Clone, Copy, Debug)]
 enum DeauraDirection {
@@ -65,23 +63,17 @@ impl DeauraAmm {
     ) -> Vec<AccountMeta> {
         vec![
             AccountMeta::new(payer, true), // payer signer + writable
-
             AccountMeta::new(Self::derive_global_state(), false),
             AccountMeta::new(Self::derive_vault_authority(), false),
-
             AccountMeta::new(GOLDC_MINT, false),
             AccountMeta::new(payer_goldc_ata, false),
-
             AccountMeta::new(VNX_MINT, false),
             AccountMeta::new(payer_vnx_ata, false),
-
             AccountMeta::new(vnx_vault, false),
-
             AccountMeta::new(Self::derive_user_data(&payer), false),
-
-            AccountMeta::new_readonly(spl_token::ID, false),
-            AccountMeta::new_readonly(spl_associated_token_account::ID, false),
-            AccountMeta::new_readonly(solana_sdk::system_program::ID, false),
+            AccountMeta::new_readonly(spl_token_interface::ID, false),
+            AccountMeta::new_readonly(spl_associated_token_account_interface::program::ID, false),
+            AccountMeta::new_readonly(solana_sdk_ids::system_program::ID, false),
         ]
     }
 
@@ -92,7 +84,9 @@ impl DeauraAmm {
         } else if source_mint == GOLDC_MINT {
             Ok(DeauraDirection::Redeem)
         } else {
-            Err(anyhow!("Unsupported source mint for DeauraAmm: {source_mint}"))
+            Err(anyhow!(
+                "Unsupported source mint for DeauraAmm: {source_mint}"
+            ))
         }
     }
 }
@@ -104,9 +98,15 @@ impl Amm for DeauraAmm {
         let key = keyed_account.key;
 
         let (direction, label) = if key == VNX_DEPOSIT_VAULT {
-            (DeauraDirection::Deposit, "Deaura Vault (VNX→GOLDC)".to_string())
+            (
+                DeauraDirection::Deposit,
+                "Deaura Vault (VNX→GOLDC)".to_string(),
+            )
         } else if key == VNX_REDEEM_VAULT {
-            (DeauraDirection::Redeem, "Deaura Vault (GOLDC→VNX)".to_string())
+            (
+                DeauraDirection::Redeem,
+                "Deaura Vault (GOLDC→VNX)".to_string(),
+            )
         } else {
             return Err(anyhow!(
                 "Unknown Deaura vault account passed into from_keyed_account: {key}"
@@ -198,7 +198,7 @@ impl Amm for DeauraAmm {
             source_mint,
             source_token_account,
             destination_token_account,
-            token_transfer_authority,            
+            token_transfer_authority,
             ..
         } = swap_params;
 
@@ -234,7 +234,7 @@ impl Amm for DeauraAmm {
         // If not, you must ensure swap_params provides the actual user signer.
         let payer = *token_transfer_authority;
 
-        let metas = Self::account_metas(payer, payer_goldc_ata, payer_vnx_ata, vnx_vault);        
+        let metas = Self::account_metas(payer, payer_goldc_ata, payer_vnx_ata, vnx_vault);
 
         Ok(SwapAndAccountMetas {
             // Use TokenSwap as a generic swap type for custom AMM implementations
